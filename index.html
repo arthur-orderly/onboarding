@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Started with Arthur DEX - Your First Trade</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8B5CF6;
+            --primary-dark: #7C3AED;
+            --green: #00D26A;
+            --bg: #0d0b1e;
+            --card: #1a1825;
+            --border: #2d2640;
+            --text: #fff;
+            --dim: #9ca3af;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        
+        .container { max-width: 800px; margin: 0 auto; padding: 40px 24px; }
+        
+        h1 { font-size: 36px; margin-bottom: 8px; }
+        .subtitle { color: var(--dim); margin-bottom: 40px; }
+        
+        /* Progress */
+        .progress-bar { 
+            display: flex; 
+            gap: 8px; 
+            margin-bottom: 40px;
+        }
+        .progress-step {
+            flex: 1;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            transition: background 0.3s;
+        }
+        .progress-step.active { background: var(--primary); }
+        .progress-step.done { background: var(--green); }
+        
+        /* Steps */
+        .step {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+        .step.active {
+            opacity: 1;
+            border-color: var(--primary);
+        }
+        .step.done {
+            opacity: 0.7;
+        }
+        .step.done .step-header::after {
+            content: '✓';
+            color: var(--green);
+            font-size: 20px;
+        }
+        
+        .step-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .step-number {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .step-number span {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        .step-number h3 { font-size: 18px; }
+        
+        .step p { color: var(--dim); margin-bottom: 20px; }
+        
+        .step-action {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #e55a2b; }
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .btn-secondary:hover { background: var(--border); }
+        
+        /* Wallet buttons */
+        .wallet-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .wallet-btn {
+            padding: 16px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .wallet-btn:hover {
+            border-color: var(--primary);
+            background: rgba(255, 107, 53, 0.1);
+        }
+        .wallet-btn img { width: 40px; height: 40px; margin-bottom: 8px; }
+        .wallet-btn span { display: block; font-size: 14px; }
+        
+        /* Deposit */
+        .deposit-options {
+            display: flex;
+            gap: 12px;
+        }
+        .deposit-option {
+            flex: 1;
+            padding: 20px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .deposit-option:hover {
+            border-color: var(--primary);
+        }
+        .deposit-option.selected {
+            border-color: var(--primary);
+            background: rgba(255, 107, 53, 0.1);
+        }
+        .deposit-option h4 { margin-bottom: 4px; }
+        .deposit-option p { font-size: 13px; color: var(--dim); }
+        
+        /* Amount input */
+        .amount-input {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .amount-input input {
+            flex: 1;
+            padding: 14px 16px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 16px;
+        }
+        .amount-input input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        /* Trade panel */
+        .trade-panel {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .trade-header {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .trade-side {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .trade-side.buy { background: rgba(0, 210, 106, 0.2); color: var(--green); }
+        .trade-side.buy.active { background: var(--green); color: var(--bg); }
+        .trade-side.sell { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .trade-side.sell.active { background: #ef4444; color: white; }
+        
+        .trade-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .trade-row:last-child { border: none; }
+        .trade-row label { color: var(--dim); }
+        
+        /* Confetti animation */
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0); opacity: 1; }
+            100% { transform: translateY(300px) rotate(720deg); opacity: 0; }
+        }
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            animation: confetti 3s ease-out forwards;
+        }
+        
+        /* Success state */
+        .success-message {
+            text-align: center;
+            padding: 40px;
+        }
+        .success-message h2 {
+            color: var(--green);
+            font-size: 32px;
+            margin-bottom: 16px;
+        }
+        .success-message p { color: var(--dim); margin-bottom: 24px; }
+        
+        /* Timer */
+        .timer {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255, 107, 53, 0.1);
+            border-radius: 100px;
+            font-size: 14px;
+            color: var(--primary);
+            margin-bottom: 24px;
+        }
+        
+        /* Fee comparison */
+        .fee-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .fee-table th, .fee-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .fee-table th {
+            color: var(--dim);
+            font-weight: 500;
+        }
+        .fee-table tr.highlight {
+            background: rgba(255, 107, 53, 0.1);
+        }
+        .fee-table .best {
+            color: var(--green);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="timer" id="timer">⏱️ Time to first trade: <span id="elapsed">0:00</span></div>
+        
+        <h1>Start Trading on Arthur DEX</h1>
+        <p class="subtitle">Follow these steps to make your first trade. It takes less than 2 minutes.</p>
+        
+        <div class="progress-bar">
+            <div class="progress-step active" id="prog-1"></div>
+            <div class="progress-step" id="prog-2"></div>
+            <div class="progress-step" id="prog-3"></div>
+            <div class="progress-step" id="prog-4"></div>
+        </div>
+        
+        <!-- Step 1: Connect Wallet -->
+        <div class="step active" id="step-1">
+            <div class="step-header">
+                <div class="step-number">
+                    <span>1</span>
+                    <h3>Connect Your Wallet</h3>
+                </div>
+            </div>
+            <p>Choose your preferred wallet to connect to Arthur DEX.</p>
+            <div class="wallet-grid">
+                <button class="wallet-btn" onclick="connectWallet('metamask')">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/3/36/MetaMask_Fox.svg" alt="MetaMask">
+                    <span>MetaMask</span>
+                </button>
+                <button class="wallet-btn" onclick="connectWallet('rabby')">
+                    <img src="https://rabby.io/assets/logo.svg" alt="Rabby">
+                    <span>Rabby</span>
+                </button>
+                <button class="wallet-btn" onclick="connectWallet('walletconnect')">
+                    <img src="https://walletconnect.com/walletconnect-logo.png" alt="WalletConnect">
+                    <span>WalletConnect</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Step 2: Deposit -->
+        <div class="step" id="step-2">
+            <div class="step-header">
+                <div class="step-number">
+                    <span>2</span>
+                    <h3>Deposit USDC</h3>
+                </div>
+            </div>
+            <p>Deposit USDC from any chain. We support Arbitrum, Ethereum, Base, and more.</p>
+            <div class="deposit-options">
+                <div class="deposit-option selected" onclick="selectChain(this, 'arbitrum')">
+                    <h4>⚡ Arbitrum</h4>
+                    <p>Fastest & cheapest</p>
+                </div>
+                <div class="deposit-option" onclick="selectChain(this, 'ethereum')">
+                    <h4>🔷 Ethereum</h4>
+                    <p>~5 min bridge</p>
+                </div>
+                <div class="deposit-option" onclick="selectChain(this, 'base')">
+                    <h4>🔵 Base</h4>
+                    <p>Low fees</p>
+                </div>
+            </div>
+            <div class="amount-input">
+                <input type="number" placeholder="Amount (USDC)" value="100" id="deposit-amount">
+                <button class="btn" onclick="deposit()">Deposit →</button>
+            </div>
+        </div>
+        
+        <!-- Step 3: First Trade -->
+        <div class="step" id="step-3">
+            <div class="step-header">
+                <div class="step-number">
+                    <span>3</span>
+                    <h3>Make Your First Trade</h3>
+                </div>
+            </div>
+            <p>Let's buy some ETH! Here's how easy it is:</p>
+            <div class="trade-panel">
+                <div class="trade-header">
+                    <div class="trade-side buy active" onclick="setSide('buy')">Long</div>
+                    <div class="trade-side sell" onclick="setSide('sell')">Short</div>
+                </div>
+                <div class="trade-row">
+                    <label>Market</label>
+                    <span>ETH-PERP</span>
+                </div>
+                <div class="trade-row">
+                    <label>Size</label>
+                    <span>$50.00</span>
+                </div>
+                <div class="trade-row">
+                    <label>Entry Price</label>
+                    <span id="entry-price">$2,295.50</span>
+                </div>
+                <div class="trade-row">
+                    <label>Fee (0.06%)</label>
+                    <span>$0.03</span>
+                </div>
+                <button class="btn" style="width: 100%; justify-content: center; margin-top: 16px;" onclick="executeTrade()">
+                    Buy / Long ETH →
+                </button>
+            </div>
+        </div>
+        
+        <!-- Step 4: Done! -->
+        <div class="step" id="step-4">
+            <div class="step-header">
+                <div class="step-number">
+                    <span>4</span>
+                    <h3>You're a Trader Now! 🎉</h3>
+                </div>
+            </div>
+            <div class="success-message" style="display: none;" id="success">
+                <h2>🎉 First Trade Complete!</h2>
+                <p>You just executed your first perpetual futures trade. Welcome to Arthur DEX!</p>
+                <div class="step-action">
+                    <a href="https://arthurdex.com" class="btn">Continue Trading →</a>
+                    <a href="https://arthurdex.com/docs" class="btn btn-secondary">Learn More</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Fee Comparison -->
+        <div class="step" style="opacity: 1; margin-top: 40px;">
+            <h3 style="margin-bottom: 16px;">💰 Why Arthur DEX Has the Best Fees</h3>
+            <table class="fee-table">
+                <tr>
+                    <th>Exchange</th>
+                    <th>Taker Fee</th>
+                    <th>Maker Fee</th>
+                </tr>
+                <tr class="highlight">
+                    <td><strong>Arthur DEX</strong></td>
+                    <td class="best">0.06%</td>
+                    <td class="best">-0.02% (rebate!)</td>
+                </tr>
+                <tr>
+                    <td>Hyperliquid</td>
+                    <td>0.035%</td>
+                    <td>0.01%</td>
+                </tr>
+                <tr>
+                    <td>dYdX</td>
+                    <td>0.05%</td>
+                    <td>0.02%</td>
+                </tr>
+                <tr>
+                    <td>Binance Futures</td>
+                    <td>0.05%</td>
+                    <td>0.02%</td>
+                </tr>
+            </table>
+            <p style="color: var(--dim); font-size: 14px;">* Arthur DEX offers maker rebates - you get PAID to provide liquidity!</p>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let startTime = Date.now();
+        
+        // Timer
+        setInterval(() => {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const mins = Math.floor(elapsed / 60);
+            const secs = elapsed % 60;
+            document.getElementById('elapsed').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+        }, 1000);
+        
+        function advanceStep(step) {
+            // Mark current as done
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            document.getElementById(`step-${currentStep}`).classList.add('done');
+            document.getElementById(`prog-${currentStep}`).classList.remove('active');
+            document.getElementById(`prog-${currentStep}`).classList.add('done');
+            
+            // Activate next
+            currentStep = step;
+            document.getElementById(`step-${step}`).classList.add('active');
+            document.getElementById(`prog-${step}`).classList.add('active');
+            
+            // Scroll into view
+            document.getElementById(`step-${step}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        
+        function connectWallet(wallet) {
+            // Simulate wallet connection
+            setTimeout(() => advanceStep(2), 500);
+        }
+        
+        function selectChain(el, chain) {
+            document.querySelectorAll('.deposit-option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+        
+        function deposit() {
+            setTimeout(() => advanceStep(3), 500);
+        }
+        
+        function setSide(side) {
+            document.querySelectorAll('.trade-side').forEach(s => s.classList.remove('active'));
+            document.querySelector(`.trade-side.${side}`).classList.add('active');
+        }
+        
+        function executeTrade() {
+            advanceStep(4);
+            document.getElementById('success').style.display = 'block';
+            
+            // Confetti!
+            for (let i = 0; i < 50; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.background = ['#FF6B35', '#00D26A', '#FFD700', '#FF69B4'][Math.floor(Math.random() * 4)];
+                conf.style.animationDelay = Math.random() * 2 + 's';
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 5000);
+            }
+        }
+    </script>
+</body>
+</html>
